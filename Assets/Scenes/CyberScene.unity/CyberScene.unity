@@ -401,7 +401,6 @@ GameObject:
   - component: {fileID: 186512285}
   - component: {fileID: 186512286}
   - component: {fileID: 186512288}
-  - component: {fileID: 186512289}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: Untagged
@@ -417,8 +416,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 186512282}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.3007058, y: 0, z: 0, w: 0.95371693}
-  m_LocalPosition: {x: 0, y: 7, z: 6}
+  m_LocalRotation: {x: 0.4226183, y: 0, z: 0, w: 0.9063078}
+  m_LocalPosition: {x: 0, y: 15.0888, z: -10.570176}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -458,8 +457,8 @@ Camera:
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 45
-  orthographic: 0
-  orthographic size: 6
+  orthographic: 1
+  orthographic size: 4
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
@@ -488,8 +487,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraFollow
   target: {fileID: 0}
-  offset: {x: 0, y: 9, z: -8}
-  smooth: 5
+  pitch: 35
+  yaw: 0
+  distance: 15
+  orthSize: 4.5
+  smooth: 6
 --- !u!114 &186512286
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -502,6 +504,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b0f56d931298b89459b071b78ba187c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScreenShot
+  trigger: 0
+  fileName: screen.png
+  lastRot: 
 --- !u!114 &186512288
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -514,31 +519,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eaa218fce18ffe842ac36fa83f7f5a73, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatHUD
---- !u!114 &186512289
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 186512282}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 17ce439b0999c614c9a7030480a99c42, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CombatTest
---- !u!134 &213056576
-PhysicsMaterial:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 2
-  m_DynamicFriction: 0.6
-  m_StaticFriction: 0.6
-  m_Bounciness: 0
-  m_FrictionCombine: 0
-  m_BounceCombine: 0
 --- !u!134 &233508039
 PhysicsMaterial:
   m_ObjectHideFlags: 0
@@ -1983,11 +1963,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
   maxHp: 70
-  hp: 20
-  speed: 2.4
-  damage: 12
-  attackRange: 2
-  telegraphTime: 0.55
+  hp: 70
+  speed: 1.8
+  damage: 8
+  attackRange: 1.6
+  telegraphTime: 0.7
+  chaseRange: 6
 --- !u!23 &1148733493
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2077,12 +2058,25 @@ Transform:
   m_GameObject: {fileID: 1148733491}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: 7}
+  m_LocalPosition: {x: 6, y: 1, z: 14}
   m_LocalScale: {x: 1.2, y: 1.8, z: 1.2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!134 &1187310991
+PhysicsMaterial:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: ' (Instance)'
+  serializedVersion: 2
+  m_DynamicFriction: 0.6
+  m_StaticFriction: 0.6
+  m_Bounciness: 0
+  m_FrictionCombine: 0
+  m_BounceCombine: 0
 --- !u!43 &1343153527
 Mesh:
   m_ObjectHideFlags: 0
@@ -2671,14 +2665,14 @@ Material:
     - _RendererColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
---- !u!21 &1500140581
+--- !u!21 &1488194402
 Material:
   serializedVersion: 8
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Sprite-Unlit-Default (Instance) (Instance) (Instance) (Instance) (Instance)
+  m_Name: Sprite-Unlit-Default (Instance) (Instance) (Instance) (Instance) (Instance) (Instance)
   m_Shader: {fileID: 4800000, guid: 13c02b14c4d048fa9653293d54f6e0e1, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -2769,7 +2763,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1500140581}
+  - {fileID: 1488194402}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2812,8 +2806,8 @@ Transform:
   m_GameObject: {fileID: 1681471226}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.5, z: 1}
-  m_LocalScale: {x: 3, y: 3, z: 3}
+  m_LocalPosition: {x: 0, y: 0.5, z: -3.84}
+  m_LocalScale: {x: 6, y: 6, z: 6}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1041203803}
@@ -2826,7 +2820,7 @@ BoxCollider:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1681471226}
-  m_Material: {fileID: 213056576}
+  m_Material: {fileID: 1187310991}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -2865,7 +2859,7 @@ Rigidbody:
   m_UseGravity: 0
   m_IsKinematic: 0
   m_Interpolate: 0
-  m_Constraints: 2
+  m_Constraints: 58
   m_CollisionDetection: 0
 --- !u!114 &1681471234
 MonoBehaviour:

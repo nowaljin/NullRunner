@@ -8,6 +8,7 @@ public class EnemyController : MonoBehaviour
     public float damage = 12f;
     public float attackRange = 2.0f;
     public float telegraphTime = 0.55f;
+    public float chaseRange = 6f;
     public bool isDead { get { return hp <= 0f; } }
 
     enum State { Patrol, Chase, Telegraph, Attack, Recover, Stagger }
@@ -39,7 +40,7 @@ public class EnemyController : MonoBehaviour
         {
             case State.Patrol:
                 transform.position += new Vector3(Mathf.Sin(Time.time * 0.7f), 0f, Mathf.Cos(Time.time * 0.5f)) * speed * 0.25f * dt;
-                if (dist < 9f) { state = State.Chase; Debug.Log("[Enemy] Chase"); }
+                if (dist < chaseRange) { state = State.Chase; Debug.Log("[Enemy] Chase"); }
                 break;
             case State.Chase:
                 if (dist > 0.1f) transform.position += to.normalized * speed * dt;

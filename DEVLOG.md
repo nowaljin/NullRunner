@@ -48,3 +48,38 @@ Test sonuçları:
 ## Ortam
 - MCP: relay_win.exe --mcp; POST http://localhost:9002/mcp/call-tool; tool'lar Unity_ManageScene/GameObject/Editor/Script/Asset/GetConsoleLogs.
 - Senkron: C:/Users/student/hermes-sync (nowaljin/hermes-sync) — skills/memories/SOUL push.
+
+## Edit modunda görünürlük (2026-11-17, geç saat)
+Sorun: obje/renk/gölge/HUD sadece Play'de görünüyordu; sebep görsel ayarların Start()/OnGUI() içinde runtime yapılması.
+Çözüm: `Assets/Editor/EditModeVisuals.cs` editör aracı (`Tools/NullRunner/Apply Edit-Mode Visuals`):
+- `Assets/NullRunnerMaterials/` altında kalıcı materyaller: M_Building, M_Wall, M_NeonCyan, M_NeonMagenta (emissive), M_Enemy, M_Ground3D.
+- Kalıcı sprite asset'leri: PlayerIdleDown.asset (Idle_Down 48x64, PPU 64), GroundTile.asset (Ground.png, PPU 16), ShadowSprite.asset.
+- Player'a idle sprite, Ground'a zemin dokusu, Player altına kalıcı GroundShadow (sortingOrder 99) atandı.
+- Main Camera edit modunda da doğru konumda: local (0,7,6), euler (35,0,0).
+- `WorldColor` runtime bileşeni kaldırıldı (renkler artık kalıcı). `AdventurerController` mevcut GroundShadow'u yeniden kullanıyor (Play'de tekrar oluşturmuyor).
+- Doğrulama: Scene view 4 açı (Logs/editmode2.png) — karakter, zemin dokusu, neon şeritler, düşman ve gölge edit modunda görünüyor.
+- Not: eski `Assets/Materials` bir .mat dosyasıydı; `Assets/Materials_stray.mat` olarak kenara alındı (kullanılmıyordu).
+
+## Faz 1 test sonucu (doğrulandı)
+CombatTest ile tetiklenen gerçek kod yolu logları: `[Combat] Light combo=1`, `[Combat] Heavy combo=0`, `[Combat] Dodge (i-frame)`, `[Combat] i-frame, no damage`. Test bileşeni doğrulamadan sonra kaldırıldı.
+
+## Kamera — Octopath tarzı HD-2D (son ayar)
+- CameraFollow: ortografik, sabit 3/4 açı (pitch 52°, yaw 22°, distance 18, orthSize 4).
+- Eski sorun: pozisyon (0,7,6) iken sabit 35° rotasyon oyuncuya değil koridor ucuna bakıyordu; perspektif + dar koridor hissi veriyordu.
+- Cozum: `Quaternion.Euler(pitch,yaw,0)` ile sabit rotasyon ve `focus - forward*distance` konumu; Start'ta Snap.
+- Karakter olcegi 6x, ekranda net ve gorunur (Logs/screen.png).
+- EditModeVisuals araci ayni kamera ayarini edit moduna da uyguluyor.
+
+## Kamera duzeltmesi: caprazlik kaldirildi (son)
+- Kullanici geri bildirimi: "tam istedigim gibi degil capraz bu".
+- Sebep: CameraFollow yaw=22 (ve eski derlenmemis script value'leri) -> izometrik/capraz gorunum.
+- Cozum: yaw=0, pitch=50, orthSize=4; sabit rotasyon arkadan egik 3/4, yatay/dikey eksenler.
+- Dogrulama: Unity_Camera_Capture ile cameraInstanceID uzerinden alinan Logs/cam_direct2.png -- raylar yatay, karakter merkezde ve net.
+- Not: ScreenShot helper'i domain reload olmadigi icin Play'de yeni dosya uretmiyordu; bu yuzden dogrulama dogrudan kamera capture ile yapildi.
+
+## Dusman mesafesi / keşif alanı (son)
+- Kullanici: "karaktere hemen dusman yapismasin, yurumek ve aciya bakmak istiyorum".
+- Enemy baslangic konumu (6,1,14); player (0,0.9,1) -> ~15 birim uzakta.
+- EnemyController'a `chaseRange` (6 birim) eklendi; eski sabit 9 birim degistirildi.
+- speed 1.8, attackRange 1.6, damage 8, telegraphTime 0.7, hp 70.
+- Dogrulama: Play sonrasi AI loglari sadece "[Enemy] hazir" -- Chase/Telegraph yok, dusman tetiklenmiyor.

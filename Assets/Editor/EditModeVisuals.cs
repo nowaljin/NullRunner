@@ -34,10 +34,21 @@ public static class EditModeVisuals
         if (groundTile != null) AssignSprite("Ground", groundTile, -1);
 
         var cam = GameObject.Find("Main Camera");
-        if (cam != null)
+        var player = GameObject.Find("Player");
+        if (cam != null && player != null)
         {
-            cam.transform.localPosition = new Vector3(0f, 7f, 6f);
-            cam.transform.localEulerAngles = new Vector3(35f, 0f, 0f);
+            float pitch = 50f, yaw = 0f, dist = 18f;
+            Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
+            Vector3 focus = player.transform.position + Vector3.up * 0.8f;
+            cam.transform.position = focus - (rot * Vector3.forward) * dist;
+            cam.transform.rotation = rot;
+            var camComp = cam.GetComponent<Camera>();
+            if (camComp != null)
+            {
+                camComp.orthographic = true;
+                camComp.orthographicSize = 4f;
+                EditorUtility.SetDirty(camComp);
+            }
             EditorUtility.SetDirty(cam.transform);
         }
 
