@@ -4,7 +4,7 @@ using UnityEngine;
 public class CameraFollow : MonoBehaviour
 {
     public Transform target;
-    [Range(35f, 75f)] public float pitch = 35f;   // yukarıdan aşağı eğim
+    [Range(35f, 75f)] public float pitch = 28f;   // yukarıdan aşağı eğim
     [Range(-45f, 45f)] public float yaw = 0f;    // hafif yatay 3/4 açı
     public float distance = 15f;
     public float orthSize = 5f;
@@ -12,6 +12,7 @@ public class CameraFollow : MonoBehaviour
 
     void Awake()
     {
+        Application.runInBackground = true;
         if (target == null)
         {
             var go = GameObject.Find("Player");

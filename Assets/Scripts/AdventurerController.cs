@@ -92,6 +92,15 @@ public class AdventurerController : MonoBehaviour
 
         if (moveInput.sqrMagnitude > 0.01f) yon = YonBul(moveInput);
 
+        // Dogrudan transform hareketi: Rigidbody fizigi billboard sprite icin gerekli degil.
+        float speed = moveSpeed * (dashTimer > 0f ? 2.2f : 1f);
+        Vector3 p = transform.position + new Vector3(moveInput.x, 0f, moveInput.y) * speed * Time.deltaTime;
+        // Bina icine girip kaybolmayi engelle: cadde koridoru / meydan genislemesi.
+        float lim = (p.z > 22f && p.z < 50f) ? 8.5f : 4.5f;
+        p.x = Mathf.Clamp(p.x, -lim, lim);
+        p.z = Mathf.Clamp(p.z, -30f, 60f);
+        transform.position = new Vector3(p.x, 0.9f, p.z);
+
         timer += Time.deltaTime;
         frame = (int)(timer / animFrameTime);
         if (dead) frame = Mathf.Min(frame, 7);
@@ -107,9 +116,7 @@ public class AdventurerController : MonoBehaviour
         if (cc != null && cc.movementLocked) { rb.linearVelocity = Vector3.zero; return; }
         const float GROUND_Y = 0.9f;
         transform.position = new Vector3(transform.position.x, GROUND_Y, transform.position.z);
-        Vector2 v = moveInput;
-        if (dashTimer > 0f) v *= 2.2f;
-        rb.linearVelocity = new Vector3(v.x * moveSpeed, 0f, v.y * moveSpeed);
+        // Hareket Update icinde transform ile yapiliyor; Rigidbody devre disi.
     }
 
     string YonBul(Vector2 v)

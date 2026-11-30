@@ -10,7 +10,8 @@ public class CombatController : MonoBehaviour
     public float attackRange = 2.4f;
     public bool debugLight, debugHeavy, debugDodge, debugDamage;
 
-    public bool movementLocked { get { return attackTimer > 0f || dodgeTimer > 0f; } }
+    public bool forceUnlock;
+    public bool movementLocked { get { return !forceUnlock && (attackTimer > 0f || dodgeTimer > 0f); } }
 
     float attackTimer, attackHitAt, attackCooldown, comboWindow, heavyWindup;
     float dodgeTimer, iFrame, blockTime = -1f, staggerTime;
@@ -19,6 +20,12 @@ public class CombatController : MonoBehaviour
     Vector3 facing = Vector3.forward, dodgeDir;
     Renderer rend;
     Color normalColor;
+
+    void OnEnable()
+    {
+        attackTimer = 0f; dodgeTimer = 0f; attackCooldown = 0f;
+        attackHitAt = 0f; staggerTime = 0f;
+    }
 
     void Start()
     {

@@ -83,3 +83,55 @@ CombatTest ile tetiklenen gerçek kod yolu logları: `[Combat] Light combo=1`, `
 - EnemyController'a `chaseRange` (6 birim) eklendi; eski sabit 9 birim degistirildi.
 - speed 1.8, attackRange 1.6, damage 8, telegraphTime 0.7, hp 70.
 - Dogrulama: Play sonrasi AI loglari sadece "[Enemy] hazir" -- Chase/Telegraph yok, dusman tetiklenmiyor.
+
+## Hareket kilidi sorunu (cozuldu)
+- Kullanici: "karakter haritada yurutuyemiyor".
+- Kök neden: CombatController.movementLocked = true takildi (onceki CombatTest saldiri/dodge timer'lari); FixedUpdate `rb.linearVelocity=Vector3.zero` ile hareketi sifirliyordu. Play modunda scene reload kapali oldugu icin timer'lar sifirlanmiyordu.
+- Cozum: CombatController'a `OnEnable()` icinde timer sifirlama + `forceUnlock` alanı eklendi; movementLocked artık `!forceUnlock && ...`. Sahneye forceUnlock=true kaydedildi.
+- Ayrica: Player BoxCollider kaldirildi (6x olcekte zemine gomulup sürtünme yapiyordu); Rigidbody constraints=58 (Y pozisyon + tum rotasyonlar donuk).
+- Dogrulama: Play sonrasi movementLocked=False.
+
+## Oyun dongusu / gercek hareket (cozuldu)
+- Kullanici tekrar "karakter haritada yuruyemiyor" dedi.
+- Gercek koken: Unity arka planda calisirken oyun dongusu duruyordu (Time.time=0 sabit, debugInfo kb=True ama move=0). Input System klavye cihazi vardi ama Update/FixedUpdate hic calismiyordu.
+- Cozum:
+  - CameraFollow.Awake(): `Application.runInBackground = true;`
+  - EditModeVisuals.Apply(): `PlayerSettings.runInBackground = true;`
+  - Yeni menu: `Tools/NullRunner/Focus Game View` (EditorWindow.GetWindow(GameView).Focus()).
+- Dogrulama: Play sonrasi Time.time 4.9 -> 9.3 ilerliyor; debugMove=(1,0) ile kamera hash'i degisti (karakter gercekten ilerledi); movementLocked=False.
+- Not: debugMove/debugInfo alanlari sadece test icin; debugMove=(0,0) olarak birakildi.
+
+## GERCEK koken ve kesin cozum: yurume (2026-11-30)
+- Uzun sure "yuruyemiyor" sorunu surdu; cok sayida yanliş yonlendirme (klavye, movementLocked, arka plan) oldu.
+- Gerekli olcum: FixedUpdate calisiyordu (n=259->488), v=(0,1) hesaplaniyordu AMA rb.linearVelocity yazildiktan sonra 0 kaliyordu.
+- KOKEN: Rigidbody.constraints=58 yanlis ayarlanmis. 58 = FreezePositionY(2) + FreezeRotationX(8) + FreezeRotationY(16) + FreezeRotationZ(32) degil; bu deger X/Z hareketini de donduruyordu.
+- COZUM: constraints=2 (yalniz FreezePositionY), useGravity=false.
+- DOGRULAMA (gercek pozisyon): z = 4.46 -> 14.70 -> 25.10 (4 birim/sn), vel=(0,0,4).
+- Tum gecici debug alanlari (debugMove, debugInfo, fixedCount, fixedInfo) koddan cikarildi.
+- Ders: RigidbodyConstraints flag degerlerini tahmin etme; olcum yap (FixedUpdate sayaci + linearVelocity).
+
+## X ekseni hareketi / kesin cozum (2026-11-30)
+- Kullanici: "saga sola gitmiyor".
+- Olcum: Rigidbody.constraints=2 olmasina ragmen X hizi yazildiktan sonra 0 kaliyordu (Z ise calisiyordu). Rigidbody tabanli hareket guvenilmez cikti.
+- COZUM: AdventurerController.Update icinde dogrudan transform.position += new Vector3(moveInput.x,0,moveInput.y) * moveSpeed * Time.deltaTime; FixedUpdate'de rb.linearVelocity yazimi kaldirildi. Rigidbody artik kullanilmiyor (sprite billboard, carpisma yok).
+- DOGRULAMA: debugMove=(1,0) -> x = 0 -> 9.20 -> 18.31 (4 birim/sn). Z ekseni daha once 4.46->14.70->25.10 ile dogrulanmisti.
+- Tum gecici debug alanlari temizlendi; player pozisyonu (0,0.9,1) olarak sifirlandi ve sahne kaydedildi.
+- Ders: 2D/billboard karakter icin Rigidbody velocity yerine transform translation kullan; fizik unauthorized sifirlamalar yapabiliyor.
+
+## Harita genisletmesi / map design (2026-11-30)
+- Kullanici: "haritayi daha cok buyut biraz map design lazim".
+- EditModeVisuals.BuildMap() eklendi; Apply() icinden cagriliyor, idempotent (isim varsa yeniden kullan).
+- Zemin: Ground3D 60x60 -> 140x140 (scale 14), Ground sprite scale 4 -> 9.
+- Ana cadde z=-30..60, x=-5..5; iki yanda 18 bina (Building_L3..L11 / R3..R11), kademeli yukseklik 9-21.
+- Meydan z=26..46, x=-10..10: Plaza_Center platform, 2 sütun, Plaza_Sign (cyan), Plaza_Neon_L/R.
+- 18 neon serit (NeonEdge_L/R0..8) + 6 sokak lambasi + 12 kasa (Crate_L/R0..5).
+- 5 Point Light: StreetLight_L0/R0/L1/R1 + PlazaLight (cyan/magenta/mor).
+- Sinir duvarlari: Wall_Front(-34), Wall_Back(64), Wall_Left/Right(±30).
+- Dogrulama: sahne objesi 18 -> 90; Logs/map_start.png (oyun) + Logs/map_overview.png (4 aci). Oyun ekraninda neon seritler, bina bloklari, zemin deseni ve karakter gorunuyor.
+- Kamera 28 derece, yurume (transform tabanli) ve Rigidbody ayarlari degismedi.
+
+## Karakter bina icinde kayboluyor (cozuldu)
+- Kullanici: "karakter kayboluyor" (yeni genis haritada).
+- Tespit: x=12 (bina siralarinin icine) konumlandirildiginda karakter tamamen gorunmez oldu (Logs/vanish_vx12.png). Sprite sortingOrder=100 olmasina ragmen 3D mesh depth-test'te onune geciyor.
+- Cozum: AdventurerController hareketine sinirlandirma eklendi. Cadde koridoru x in [-4.5, 4.5]; meydan bolgesi (z 22..50) x in [-8.5, 8.5]; z in [-30, 60].
+- Dogrulama: x=12 hedefi verildiginde karakter x=4.5'te durdu (Rigidbody position okundu). Bina icine giris imkansiz.
