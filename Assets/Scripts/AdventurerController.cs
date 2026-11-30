@@ -53,12 +53,18 @@ public class AdventurerController : MonoBehaviour
         shadowTex.LoadImage(File.ReadAllBytes(Application.dataPath + "/Sprites/AdventurerFemale/Shadow.png"));
         shadowTex.Apply();
         keep.Add(shadowTex);
-        var shadowGO = new GameObject("GroundShadow");
-        shadowGO.transform.SetParent(transform);
-        shadowGO.transform.localPosition = new Vector3(0f, -0.5f, 0f);
-        var ss = shadowGO.AddComponent<SpriteRenderer>();
-        ss.sprite = Sprite.Create(shadowTex, new Rect(0, 0, shadowTex.width, shadowTex.height), new Vector2(0.5f, 0.5f), 64f);
+        Transform shadowGO = transform.Find("GroundShadow");
+        if (shadowGO == null)
+        {
+            shadowGO = new GameObject("GroundShadow").transform;
+            shadowGO.SetParent(transform);
+            shadowGO.localPosition = new Vector3(0f, -0.5f, 0f);
+        }
+        var ss = shadowGO.GetComponent<SpriteRenderer>();
+        if (ss == null) ss = shadowGO.gameObject.AddComponent<SpriteRenderer>();
+        if (ss.sprite == null) ss.sprite = Sprite.Create(shadowTex, new Rect(0, 0, shadowTex.width, shadowTex.height), new Vector2(0.5f, 0.5f), 64f);
         ss.color = new Color(0f, 0f, 0f, 0.45f);
+        ss.sortingOrder = 99;
     }
 
     void Update()
