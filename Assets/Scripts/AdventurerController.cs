@@ -101,6 +101,16 @@ public class AdventurerController : MonoBehaviour
             if (sh == null) sh = Shader.Find("Sprites/Default");
             if (sh != null) sr.material = new Material(sh);
         }
+        if (sr != null && sprites.Count > 0)
+        {
+            Sprite any = null;
+            foreach (var kv in sprites) { if (kv.Value != null) { any = kv.Value; break; } }
+            if (any != null) sr.sprite = any;
+            Debug.Log("[SPR] count=" + sprites.Count
+                + " hasIdleDown0=" + sprites.ContainsKey("idle_Down_0")
+                + " hasWalkUp2=" + sprites.ContainsKey("walk_Up_2")
+                + " any=" + (any != null ? any.name : "NULL"));
+        }
         Debug.Log($"[DIAG] start sr={(sr!=null)} mat={(sr!=null&&sr.material!=null?sr.material.shader.name:"NULL")} sprite={(sr!=null&&sr.sprite!=null?sr.sprite.name:"NULL")} count={sprites.Count}");
     }
 
@@ -240,7 +250,7 @@ public class AdventurerController : MonoBehaviour
         else frame %= 8;
 
         string key = anim + "_" + yon + "_" + frame;
-        if (sr != null && sprites.ContainsKey(key)) sr.sprite = sprites[key];
+        if (sr != null && sprites.ContainsKey(key) && sprites[key] != null) sr.sprite = sprites[key];
 
         if (debugWalk)
         {
