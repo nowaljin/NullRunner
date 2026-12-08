@@ -6,7 +6,7 @@ TextureImporter:
   serializedVersion: 13
   mipmaps:
     mipMapMode: 0
-    enableMipMap: 1
+    enableMipMap: 0
     sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
@@ -74,7 +74,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -120,122 +120,6 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
-
-    - serializedVersion: 2
-      name: Idle_Down_1
-      rect:
-        serializedVersion: 2
-        x: 64
-        y: 0
-        width: 64
-        height: 64
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 53e5356b6b3dacd8e7f05554b1e1e0ee
-      internalID: 5000000000000000153
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-
-    - serializedVersion: 2
-      name: Idle_Down_2
-      rect:
-        serializedVersion: 2
-        x: 128
-        y: 0
-        width: 64
-        height: 64
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 0ac414f5c500bd6cdaf5ac6860aa8a5f
-      internalID: 5000000000000000154
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-
-    - serializedVersion: 2
-      name: Idle_Down_3
-      rect:
-        serializedVersion: 2
-        x: 192
-        y: 0
-        width: 64
-        height: 64
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 82f14d2d9d0243c83de82eb31f96288b
-      internalID: 5000000000000000155
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-
-    - serializedVersion: 2
-      name: Idle_Down_4
-      rect:
-        serializedVersion: 2
-        x: 256
-        y: 0
-        width: 64
-        height: 64
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6d8eacf314914bc781ef02216ef29a54
-      internalID: 5000000000000000156
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-
-    - serializedVersion: 2
-      name: Idle_Down_5
-      rect:
-        serializedVersion: 2
-        x: 320
-        y: 0
-        width: 64
-        height: 64
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 358a557f78817592ce63dfa1c7ef6853
-      internalID: 5000000000000000157
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-
     outline: []
     customData: 
     physicsShape: []
@@ -249,13 +133,7 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable:
-      Idle_Down_0: 5000000000000000152
-      Idle_Down_1: 5000000000000000153
-      Idle_Down_2: 5000000000000000154
-      Idle_Down_3: 5000000000000000155
-      Idle_Down_4: 5000000000000000156
-      Idle_Down_5: 5000000000000000157
+    nameFileIdTable: {}
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

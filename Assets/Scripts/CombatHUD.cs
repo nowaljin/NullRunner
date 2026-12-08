@@ -5,7 +5,7 @@ public class CombatHUD : MonoBehaviour
     void OnGUI()
     {
         GUI.color = Color.white;
-        GUI.Label(new Rect(16, 14, 620, 24), "WASD hareket | J: hafif (3x kombo) | K: agir | L: dodge/i-frame | I: block/parry");
+        GUI.Label(new Rect(16, 14, 700, 24), "WASD hareket | Fare: nisan | Sol tik: ates | Shift: dash | Space: zipla");
         var cc = Object.FindFirstObjectByType<CombatController>();
         var e = Object.FindFirstObjectByType<EnemyController>();
         if (cc != null)
@@ -19,6 +19,7 @@ public class CombatHUD : MonoBehaviour
             DrawBar(new Rect(16, 106, 240, 12), e.hp / e.maxHp, new Color(0.9f, 0.2f, 0.4f));
         }
     }
+
 
     static void DrawBar(Rect r, float ratio, Color color)
     {

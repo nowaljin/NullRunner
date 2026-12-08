@@ -8,12 +8,15 @@ public class EnemyController : MonoBehaviour
     public float damage = 12f;
     public float attackRange = 2.0f;
     public float telegraphTime = 0.55f;
-    public float chaseRange = 6f;
+    public float chaseRange = 14f;
+    public float respawnTime = 4f;
     public bool isDead { get { return hp <= 0f; } }
 
     enum State { Patrol, Chase, Telegraph, Attack, Recover, Stagger }
     State state = State.Patrol;
     float timer;
+    float respawnTimer;
+    Vector3 homePos;
     Renderer rend;
     Transform player;
     readonly Color normal = new Color(0.55f, 0.2f, 0.6f);
@@ -24,14 +27,28 @@ public class EnemyController : MonoBehaviour
         if (rend != null) { var m = new Material(rend.sharedMaterial); m.color = normal; rend.sharedMaterial = m; }
         var go = GameObject.Find("Player");
         if (go != null) player = go.transform;
+        homePos = transform.position;
         Debug.Log("[Enemy] hazir, player=" + (player != null));
     }
 
     void Update()
     {
-        if (isDead) { if (rend != null) rend.material.color = new Color(0.08f, 0.08f, 0.08f); return; }
-        if (player == null) return;
         float dt = Time.deltaTime;
+        if (isDead)
+        {
+            if (rend != null) rend.material.color = new Color(0.08f, 0.08f, 0.08f);
+            respawnTimer -= dt;
+            if (respawnTimer <= 0f)
+            {
+                hp = maxHp;
+                transform.position = homePos;
+                state = State.Patrol;
+                if (rend != null) rend.material.color = normal;
+                Debug.Log("[Enemy] respawn");
+            }
+            return;
+        }
+        if (player == null) return;
         Vector3 to = player.position - transform.position; to.y = 0f;
         float dist = to.magnitude;
         timer -= dt;
@@ -66,7 +83,8 @@ public class EnemyController : MonoBehaviour
     void DoAttack()
     {
         if (player == null) return;
-        if (Vector3.Distance(player.position, transform.position) <= attackRange + 0.5f)
+        Vector3 to = player.position - transform.position; to.y = 0f;
+        if (to.magnitude <= attackRange + 0.5f)
         {
             var cc = player.GetComponent<CombatController>();
             if (cc != null) cc.TakeDamage(damage, transform.position);
@@ -81,11 +99,10 @@ public class EnemyController : MonoBehaviour
         transform.position += dir * knockback;
         Stagger(0.4f);
         Debug.Log("[Enemy] HP " + hp + "/" + maxHp);
-        if (hp <= 0f) { hp = 0f; Debug.Log("[Enemy] Dead"); }
+        if (hp <= 0f) { hp = 0f; respawnTimer = respawnTime; Debug.Log("[Enemy] Dead"); }
     }
 
     public void Stagger(float seconds) { state = State.Stagger; timer = seconds; }
-
 
     void LateUpdate()
     {
@@ -101,5 +118,5 @@ public class EnemyController : MonoBehaviour
         if (best != float.NegativeInfinity)
             transform.position = new Vector3(p.x, best + 1f, p.z);
     }
-
 }
+

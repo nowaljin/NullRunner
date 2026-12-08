@@ -20,6 +20,7 @@ public class CombatController : MonoBehaviour
     Vector3 facing = Vector3.forward, dodgeDir;
     Renderer rend;
     Color normalColor;
+    AdventurerController ac;
 
     void OnEnable()
     {
@@ -29,8 +30,9 @@ public class CombatController : MonoBehaviour
 
     void Start()
     {
-        rend = GetComponent<Renderer>();
+        rend = GetComponentInChildren<SpriteRenderer>();
         if (rend != null) normalColor = rend.material.color;
+        ac = GetComponent<AdventurerController>();
     }
 
     void Update()
@@ -41,6 +43,7 @@ public class CombatController : MonoBehaviour
         float x = (kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f);
         float z = (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f);
         if (x != 0f || z != 0f) facing = new Vector3(x, 0f, z).normalized;
+        else if (ac != null && ac.useAimFacing) facing = new Vector3(ac.aimDir.x, 0f, ac.aimDir.y).normalized;
 
         attackTimer = Mathf.Max(0f, attackTimer - dt);
         attackCooldown = Mathf.Max(0f, attackCooldown - dt);
@@ -76,7 +79,7 @@ public class CombatController : MonoBehaviour
             }
         }
 
-        if (dodgeTimer > 0f) transform.position += dodgeDir * 7f * dt;
+        if (dodgeTimer > 0f && ac != null) ac.impulseVel = dodgeDir * 7f;
 
         if (rend != null)
         {
@@ -102,7 +105,7 @@ public class CombatController : MonoBehaviour
             attackTimer = 0.28f; attackCooldown = 0.18f;
         }
         attackHitDone = false;
-        CombatVFX.Slash(transform.position + facing * 0.9f + Vector3.up * 0.4f, facing,
+        CombatVFX.Slash(transform.position + facing * 0.9f + Vector3.up * 1.2f, facing,
             heavy ? new Color(1f, 0.4f, 0.1f) : new Color(0.4f, 1f, 1f), heavy ? 1.8f : 1.1f);
         Debug.Log("[Combat] " + (heavy ? "Heavy" : "Light") + " combo=" + comboStep);
     }
@@ -136,15 +139,16 @@ public class CombatController : MonoBehaviour
                 Debug.Log("[Combat] PARRY!");
                 foreach (var e in FindObjectsByType<EnemyController>(FindObjectsSortMode.None))
                     if (e != null && !e.isDead && Vector3.Distance(e.transform.position, from) < 0.2f) e.Stagger(1.2f);
-                CombatVFX.Slash(transform.position + Vector3.up, (transform.position - from).normalized, Color.yellow, 1.5f);
+                CombatVFX.Slash(transform.position + Vector3.up * 1.4f, (transform.position - from).normalized, Color.yellow, 1.5f);
                 return;
             }
             amount *= 0.2f;
             Debug.Log("[Combat] Blocked, dmg=" + amount);
         }
         hp -= amount;
-        CombatVFX.Spark(transform.position + Vector3.up * 0.5f, new Color(1f, 0.2f, 0.3f));
+        CombatVFX.Spark(transform.position + Vector3.up * 1.2f, new Color(1f, 0.2f, 0.3f));
         Debug.Log("[Combat] Player HP " + hp);
         if (hp <= 0f) hp = 0f;
     }
 }
+

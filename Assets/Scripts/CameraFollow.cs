@@ -4,11 +4,14 @@ using UnityEngine;
 public class CameraFollow : MonoBehaviour
 {
     public Transform target;
-    [Range(35f, 75f)] public float pitch = 28f;   // yukarıdan aşağı eğim
-    [Range(-45f, 45f)] public float yaw = 0f;    // hafif yatay 3/4 açı
+    [Range(35f, 75f)] public float pitch = 28f;
+    [Range(-45f, 45f)] public float yaw = 0f;
     public float distance = 15f;
     public float orthSize = 5f;
     public float smooth = 6f;
+    // Perspektif (uzun lens) su shader'lariyla uyumlu; ortografik bazi shader'lari bozar.
+    public bool useOrthographic = false;
+    public float fov = 35f;
 
     void Awake()
     {
@@ -30,8 +33,11 @@ public class CameraFollow : MonoBehaviour
         var cam = GetComponent<Camera>();
         if (cam != null)
         {
-            cam.orthographic = true;
-            cam.orthographicSize = orthSize;
+            cam.orthographic = useOrthographic;
+            if (useOrthographic) cam.orthographicSize = orthSize;
+            else cam.fieldOfView = fov;
+            cam.nearClipPlane = 0.3f;
+            cam.farClipPlane = 600f;
         }
         Snap();
     }
@@ -41,18 +47,21 @@ public class CameraFollow : MonoBehaviour
         if (target == null) return;
         Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
         Vector3 forward = rot * Vector3.forward;
-        Vector3 focus = target.position + Vector3.up * 0.8f;
+        Vector3 focus = target.position + Vector3.up * 1.2f;
         Vector3 desired = focus - forward * distance;
         transform.position = Vector3.Lerp(transform.position, desired, Time.deltaTime * smooth);
-        transform.rotation = rot; // sabit açı: asla kaymaz
+        transform.rotation = rot;
     }
+
 
     void Snap()
     {
         if (target == null) return;
         Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
-        Vector3 focus = target.position + Vector3.up * 0.8f;
+        Vector3 focus = target.position + Vector3.up * 1.2f;
         transform.position = focus - (rot * Vector3.forward) * distance;
         transform.rotation = rot;
     }
+
 }
+
