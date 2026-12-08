@@ -8,6 +8,19 @@ public class AdventurerController : MonoBehaviour
     public float moveSpeed = 4f;
     public float animFrameTime = 0.11f;
 
+    // Oynanabilir alan sinirlari (sahneye gore Inspector'dan ayarlanir).
+    public float minX = -4.5f;
+    public float maxX = 4.5f;
+    public float minZ = -30f;
+    public float maxZ = 60f;
+    public float groundY = 0.9f;
+    public bool usePlaza = true;
+    public float plazaMinZ = 22f;
+    public float plazaMaxZ = 50f;
+    public float plazaHalfX = 8.5f;
+    // Terrain sahnelerinde zemin yuksekligi orneklenir; groundY offset olarak kullanilir.
+    public bool useTerrainHeight = false;
+
     SpriteRenderer sr;
     Rigidbody rb;
     Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
@@ -23,6 +36,21 @@ public class AdventurerController : MonoBehaviour
     float dashTimer = 0f;
 
     static readonly string[] AnimNames = { "idle", "walk", "dash", "death", "jump" };
+
+    float GroundYAt(Vector3 p)
+    {
+        if (!useTerrainHeight) return groundY;
+        float best = float.NegativeInfinity;
+        foreach (var t in Terrain.activeTerrains)
+        {
+            Vector3 tp = t.transform.position;
+            Vector3 size = t.terrainData.size;
+            if (p.x >= tp.x && p.x <= tp.x + size.x && p.z >= tp.z && p.z <= tp.z + size.z)
+                best = Mathf.Max(best, t.SampleHeight(p));
+        }
+        return best == float.NegativeInfinity ? groundY : best + groundY;
+    }
+
 
     void Start()
     {
@@ -92,14 +120,13 @@ public class AdventurerController : MonoBehaviour
 
         if (moveInput.sqrMagnitude > 0.01f) yon = YonBul(moveInput);
 
-        // Dogrudan transform hareketi: Rigidbody fizigi billboard sprite icin gerekli degil.
         float speed = moveSpeed * (dashTimer > 0f ? 2.2f : 1f);
         Vector3 p = transform.position + new Vector3(moveInput.x, 0f, moveInput.y) * speed * Time.deltaTime;
-        // Bina icine girip kaybolmayi engelle: cadde koridoru / meydan genislemesi.
-        float lim = (p.z > 22f && p.z < 50f) ? 8.5f : 4.5f;
-        p.x = Mathf.Clamp(p.x, -lim, lim);
-        p.z = Mathf.Clamp(p.z, -30f, 60f);
-        transform.position = new Vector3(p.x, 0.9f, p.z);
+        float loX = minX, hiX = maxX;
+        if (usePlaza && p.z > plazaMinZ && p.z < plazaMaxZ) { loX = -plazaHalfX; hiX = plazaHalfX; }
+        p.x = Mathf.Clamp(p.x, loX, hiX);
+        p.z = Mathf.Clamp(p.z, minZ, maxZ);
+        transform.position = new Vector3(p.x, GroundYAt(p), p.z);
 
         timer += Time.deltaTime;
         frame = (int)(timer / animFrameTime);
@@ -114,9 +141,7 @@ public class AdventurerController : MonoBehaviour
     {
         var cc = GetComponent<CombatController>();
         if (cc != null && cc.movementLocked) { rb.linearVelocity = Vector3.zero; return; }
-        const float GROUND_Y = 0.9f;
-        transform.position = new Vector3(transform.position.x, GROUND_Y, transform.position.z);
-        // Hareket Update icinde transform ile yapiliyor; Rigidbody devre disi.
+        transform.position = new Vector3(transform.position.x, GroundYAt(transform.position), transform.position.z);
     }
 
     string YonBul(Vector2 v)
@@ -127,3 +152,5 @@ public class AdventurerController : MonoBehaviour
         return x > 0f ? "Right_Up" : "Left_Up";
     }
 }
+
+

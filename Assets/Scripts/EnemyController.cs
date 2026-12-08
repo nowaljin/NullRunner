@@ -85,4 +85,21 @@ public class EnemyController : MonoBehaviour
     }
 
     public void Stagger(float seconds) { state = State.Stagger; timer = seconds; }
+
+
+    void LateUpdate()
+    {
+        float best = float.NegativeInfinity;
+        Vector3 p = transform.position;
+        foreach (var t in Terrain.activeTerrains)
+        {
+            Vector3 tp = t.transform.position;
+            Vector3 size = t.terrainData.size;
+            if (p.x >= tp.x && p.x <= tp.x + size.x && p.z >= tp.z && p.z <= tp.z + size.z)
+                best = Mathf.Max(best, t.SampleHeight(p));
+        }
+        if (best != float.NegativeInfinity)
+            transform.position = new Vector3(p.x, best + 1f, p.z);
+    }
+
 }
