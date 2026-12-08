@@ -1292,7 +1292,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 186512282}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 43e858be3c28e224e82d5a2dc7fab474, type: 3}
   m_Name: 
@@ -1303,6 +1303,8 @@ MonoBehaviour:
   distance: 15
   orthSize: 4.5
   smooth: 6
+  useOrthographic: 0
+  fov: 35
 --- !u!114 &186512286
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5402,6 +5404,7 @@ MonoBehaviour:
   attackRange: 1.6
   telegraphTime: 0.7
   chaseRange: 6
+  respawnTime: 4
 --- !u!23 &1148733493
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -8253,6 +8256,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AdventurerController
   moveSpeed: 4
   animFrameTime: 0.11
+  gravity: -22
+  jumpSpeed: 8.5
+  minX: 5
+  maxX: 295
+  minZ: 5
+  maxZ: 295
+  waterLevel: 15.5
+  minX2D: -4.5
+  maxX2D: 4.5
+  minZ2D: -30
+  maxZ2D: 60
+  groundY: 0.9
+  plazaMinZ: 22
+  plazaMaxZ: 50
+  plazaHalfX: 8.5
+  aimDir: {x: 0, y: -1}
+  useAimFacing: 0
+  impulseVel: {x: 0, y: 0, z: 0}
+  debugWalk: 0
 --- !u!114 &1681471235
 MonoBehaviour:
   m_ObjectHideFlags: 0
