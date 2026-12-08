@@ -63,6 +63,27 @@ public class AdventurerController : MonoBehaviour
         cc = GetComponent<CharacterController>();
         rb = GetComponent<Rigidbody>();
 
+        // Demo'da aktif kamera etiketi MainCamera değil; tag'dan bağımsız bul.
+        Camera cam = null;
+        foreach (var c in Camera.allCameras)
+        {
+            if (c.gameObject.activeInHierarchy && c.GetComponent<CameraFollow>() != null)
+            {
+                cam = c;
+                break;
+            }
+        }
+        if (cam == null) cam = Camera.main;
+        if (cam != null)
+        {
+            var cf = cam.GetComponent<CameraFollow>();
+            if (cf != null)
+            {
+                cf.enabled = true;
+                if (cf.target == null) cf.target = transform;
+            }
+        }
+
         if (!Is3D && rb != null)
         {
             rb.isKinematic = true;
@@ -71,6 +92,16 @@ public class AdventurerController : MonoBehaviour
 
         LoadSprites();
         SetupShadow();
+
+        // Demo'daki SpriteRenderer URP/Lit malzemesinde kalabiliyor; sprite için
+        // varsayılan (unlit) sprite malzemesine çekmiyoruz -> siyah kutu görünümünü önler.
+        if (sr != null)
+        {
+            Shader sh = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+            if (sh == null) sh = Shader.Find("Sprites/Default");
+            if (sh != null) sr.material = new Material(sh);
+        }
+        Debug.Log($"[DIAG] start sr={(sr!=null)} mat={(sr!=null&&sr.material!=null?sr.material.shader.name:"NULL")} sprite={(sr!=null&&sr.sprite!=null?sr.sprite.name:"NULL")} count={sprites.Count}");
     }
 
     void LoadSprites()
