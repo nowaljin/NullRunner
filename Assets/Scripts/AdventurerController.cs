@@ -63,6 +63,7 @@ public class AdventurerController : MonoBehaviour
         sr = GetComponentInChildren<SpriteRenderer>();
         cc = GetComponent<CharacterController>();
         rb = GetComponent<Rigidbody>();
+        if (rb != null) { rb.simulated = false; rb.constraints = RigidbodyConstraints.None; } // CC ile çakışmasin
 
         // Demo'da aktif kamera etiketi MainCamera değil; tag'dan bağımsız bul.
         Camera cam = null;

@@ -25,6 +25,6 @@ public class FixCollisions : MonoBehaviour
             }
         }
         Debug.Log("[FIXCOL] RigidbodyRemoved=" + removed + " triggersDisabled=" + disabled);
-        SaveOpenScenes();
+        EditorSceneManager.SaveOpenScenes();
     }
 }
