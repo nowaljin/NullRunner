@@ -33,6 +33,7 @@ public class AdventurerController : MonoBehaviour
     // Dis kuvvet (dodge/knockback): CombatController yazar, burada sonumlenir.
     public Vector3 impulseVel = Vector3.zero;
     public bool debugWalk = false;
+    public Vector2 testMove = Vector2.zero; // temp test (kollisions)
 
     SpriteRenderer sr;
     CharacterController cc;
@@ -131,8 +132,14 @@ public class AdventurerController : MonoBehaviour
 
             var tex = new Texture2D(2, 2, TextureFormat.RGBA32, true);
             tex.LoadImage(File.ReadAllBytes(path));
-            tex.Apply();
-            tex.filterMode = FilterMode.Point;
+            			tex.Apply();
+            			// Koyu sprite artini ac (ortalama ~60/255 -> ~120/255)
+            			{
+            				var px = tex.GetPixels();
+            				for (int i = 0; i < px.Length; i++) { var c = px[i]; px[i] = new Color(Mathf.Min(1f, c.r * 2f), Mathf.Min(1f, c.g * 2f), Mathf.Min(1f, c.b * 2f), c.a); }
+            				tex.SetPixels(px); tex.Apply();
+            			}
+            			tex.filterMode = FilterMode.Point;
             keep.Add(tex);
 
             // Sadece 384x64 sayfalar karelere bolunur (8 kare x 48x64).
@@ -206,6 +213,7 @@ public class AdventurerController : MonoBehaviour
         float x = (kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f);
         float y = (kb.wKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed ? 1f : 0f);
         if (debugWalk) { x = 0.3f; y = 1f; }
+        if (testMove != Vector2.zero) { x = testMove.x; y = testMove.y; }
         moveInput = new Vector2(x, y);
 
         if (kb.xKey.wasPressedThisFrame) dead = true;
