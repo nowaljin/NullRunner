@@ -35,6 +35,9 @@ public class AdventurerController : MonoBehaviour
     public bool debugWalk = false;
     public Vector2 testMove = Vector2.zero; // temp test (kollisions)
 
+    [Header("2.5B ziplama / carpan")]
+    public float colHalfXZ = 0.7f; // carpan yarari (sprite bounds okunamazsa fallback)
+
     SpriteRenderer sr;
     CharacterController cc;
     Rigidbody rb;
@@ -234,10 +237,17 @@ public class AdventurerController : MonoBehaviour
         else
         {
             dashTimer = Mathf.Max(0f, dashTimer - dt);
+            if (!dead && transform.position.y <= groundY + 0.05f && kb.spaceKey.wasPressedThisFrame)
+            {
+                velY = jumpSpeed;
+                jumpTimer = 0.7f;
+                groundedTimer = 0f;
+            }
         }
 
+        bool airborne2D = !Is3D && transform.position.y > groundY + 0.05f;
         if (dead) anim = "death";
-        else if (Is3D && (!cc.isGrounded && (velY > 1f || jumpTimer > 0f))) anim = "jump";
+        else if ((Is3D && !cc.isGrounded && (velY > 1f || jumpTimer > 0f)) || airborne2D) anim = "jump";
         else if (dashTimer > 0f) anim = "dash";
         else if (moveInput.sqrMagnitude > 0.01f) anim = "walk";
         else anim = "idle";
@@ -304,22 +314,64 @@ public class AdventurerController : MonoBehaviour
     void Move2D(Vector3 horiz, float dt)
     {
         Vector3 p = transform.position;
-        p.x += horiz.x * dt;
-        p.z += horiz.z * dt;
+        bool airborne = p.y > groundY + 0.01f || velY > 0f;
 
-        // Meydanda genis, sokakta dar koridor.
-        bool inPlaza = p.z >= plazaMinZ && p.z <= plazaMaxZ;
+        // Yatay hedef: hareket + koridor sinirlari + knockback
+        Vector3 np = p;
+        np.x += horiz.x * dt;
+        np.z += horiz.z * dt;
+        bool inPlaza = np.z >= plazaMinZ && np.z <= plazaMaxZ;
         float limX = inPlaza ? plazaHalfX : 4.5f;
-        p.x = Mathf.Clamp(p.x, -limX, limX);
-        p.z = Mathf.Clamp(p.z, minZ2D, maxZ2D);
-
-        // Knockback (CombatController)
-        p.x += impulseVel.x * dt;
-        p.z += impulseVel.z * dt;
+        np.x = Mathf.Clamp(np.x, -limX, limX);
+        np.z = Mathf.Clamp(np.z, minZ2D, maxZ2D);
+        np.x += impulseVel.x * dt;
+        np.z += impulseVel.z * dt;
         impulseVel = new Vector3(impulseVel.x, 0f, impulseVel.z) * Mathf.Max(0f, 1f - 8f * dt);
 
-        p.y = groundY;
-        transform.position = p;
+        // Carpisma: duvar/bina/objeye gecme (x ve z ayri engellenir -> duvar dogrusunda yanlara kayar)
+        np = BlockWalls(p, np);
+
+        // Dikey: ziplama + gravity; groundY'ye dusunce yerinde kal
+        float y = groundY;
+        if (airborne)
+        {
+            velY += gravity * dt;
+            y = p.y + velY * dt;
+            if (y <= groundY) { y = groundY; velY = 0f; }
+        }
+        else velY = 0f;
+
+        transform.position = new Vector3(np.x, y, np.z);
+    }
+
+    Vector3 BlockWalls(Vector3 cur, Vector3 target)
+    {
+        float hx = CollisionHalf();
+        float stepX = target.x - cur.x;
+        float stepZ = target.z - cur.z;
+        if (Mathf.Abs(stepX) > 0.0001f && WallAt(cur.x + stepX, cur.z, hx)) stepX = 0f;
+        if (Mathf.Abs(stepZ) > 0.0001f && WallAt(cur.x, cur.z + stepZ, hx)) stepZ = 0f;
+        return new Vector3(cur.x + stepX, cur.y, cur.z + stepZ);
+    }
+
+    bool WallAt(float x, float z, float hx)
+    {
+        // Ayak seviyesinin üstünde, yere denk gelmeyecek boyda kutu: duvarlar (y~0-12) tutar,
+        // yer collider'i (y=0) takilmaz. Kafa yukari, ayak altinda kalmasin diye x-yardan bak.
+        Vector3 center = new Vector3(x, groundY + 1.0f, z);
+        Vector3 half = new Vector3(hx, 1.0f, hx);
+        return Physics.CheckBox(center, half, Quaternion.identity, ~0);
+    }
+
+    float CollisionHalf()
+    {
+        // Karpar boyu sprite'in görünen genişliğine göre (scale 6 vs 1 farkını otomatik yakalar)
+        if (sr != null)
+        {
+            var b = sr.bounds;
+            if (b.size.x > 0.01f) return Mathf.Clamp(b.size.x * 0.5f, 0.4f, 3f);
+        }
+        return colHalfXZ;
     }
 
     float GroundYAt(Vector3 p)
