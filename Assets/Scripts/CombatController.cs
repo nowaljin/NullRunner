@@ -20,6 +20,7 @@ public class CombatController : MonoBehaviour
     Vector3 facing = Vector3.forward, dodgeDir;
     Renderer rend;
     Color normalColor;
+    bool colorCaptured;
     AdventurerController ac;
 
     void OnEnable()
@@ -31,8 +32,9 @@ public class CombatController : MonoBehaviour
     void Start()
     {
         rend = GetComponentInChildren<SpriteRenderer>();
-        if (rend != null) normalColor = rend.material.color;
         ac = GetComponent<AdventurerController>();
+        // normalColor is re-captured in the first Update (after AdventurerController
+        // swaps the renderer to its white unlit material), so we never capture the old gray one.
     }
 
     void Update()
@@ -83,6 +85,7 @@ public class CombatController : MonoBehaviour
 
         if (rend != null)
         {
+            if (!colorCaptured) { normalColor = rend.material.color; colorCaptured = true; }
             Color c = normalColor;
             if (iFrame > 0f) c = Color.cyan;
             else if (blockTime >= 0f) c = Color.gray;
