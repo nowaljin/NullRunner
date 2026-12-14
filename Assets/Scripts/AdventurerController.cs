@@ -63,7 +63,7 @@ public class AdventurerController : MonoBehaviour
         sr = GetComponentInChildren<SpriteRenderer>();
         cc = GetComponent<CharacterController>();
         rb = GetComponent<Rigidbody>();
-        if (rb != null) { rb.simulated = false; rb.constraints = RigidbodyConstraints.None; } // CC ile çakışmasin
+        if (rb != null) { rb.isKinematic = true; rb.constraints = RigidbodyConstraints.None; } // CC ile çakışmasin (Unity 6'da simulated kaldırıldı)
 
         // Demo'da aktif kamera etiketi MainCamera değil; tag'dan bağımsız bul.
         Camera cam = null;
