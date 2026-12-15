@@ -19,6 +19,8 @@ public class EnemyController : MonoBehaviour
     Vector3 homePos;
     Renderer rend;
     Transform player;
+    Animator anim;
+    Vector3 lastPos;
     readonly Color normal = new Color(0.55f, 0.2f, 0.6f);
 
     void Start()
@@ -28,6 +30,10 @@ public class EnemyController : MonoBehaviour
         var go = GameObject.Find("Player");
         if (go != null) player = go.transform;
         homePos = transform.position;
+        anim = GetComponentInChildren<Animator>();
+        lastPos = transform.position;
+        anim = GetComponentInChildren<Animator>();
+        lastPos = transform.position;
         Debug.Log("[Enemy] hazir, player=" + (player != null));
     }
 
@@ -53,6 +59,15 @@ public class EnemyController : MonoBehaviour
         float dist = to.magnitude;
         timer -= dt;
 
+                if (anim != null) { float sp = dt > 0f ? (transform.position - lastPos).magnitude / dt : 0f; anim.SetFloat("Speed", sp); }
+        Vector3 mv = transform.position - lastPos; mv.y = 0f;
+        if (mv.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(mv.normalized), dt * 8f);
+        var hits = Physics.RaycastAll(transform.position + Vector3.up * 10f, Vector3.down, 40f);
+        float bestY = float.MinValue;
+        foreach (var h in hits) { if (h.collider.transform.IsChildOf(transform)) continue; if (h.point.y > bestY) bestY = h.point.y; }
+        if (bestY > float.MinValue)
+            transform.position = new Vector3(transform.position.x, bestY + 1f, transform.position.z);
+        lastPos = transform.position;
         switch (state)
         {
             case State.Patrol:
@@ -82,6 +97,16 @@ public class EnemyController : MonoBehaviour
 
     void DoAttack()
     {
+        float dt = Time.deltaTime;
+                if (anim != null) { float sp = dt > 0f ? (transform.position - lastPos).magnitude / dt : 0f; anim.SetFloat("Speed", sp); }
+        Vector3 mv = transform.position - lastPos; mv.y = 0f;
+        if (mv.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(mv.normalized), dt * 8f);
+        var hits = Physics.RaycastAll(transform.position + Vector3.up * 10f, Vector3.down, 40f);
+        float bestY = float.MinValue;
+        foreach (var h in hits) { if (h.collider.transform.IsChildOf(transform)) continue; if (h.point.y > bestY) bestY = h.point.y; }
+        if (bestY > float.MinValue)
+            transform.position = new Vector3(transform.position.x, bestY + 1f, transform.position.z);
+        lastPos = transform.position;
         if (player == null) return;
         Vector3 to = player.position - transform.position; to.y = 0f;
         if (to.magnitude <= attackRange + 0.5f)

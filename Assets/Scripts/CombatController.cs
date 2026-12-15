@@ -71,8 +71,8 @@ public class CombatController : MonoBehaviour
             }
             if (attackTimer <= 0f && attackCooldown <= 0f)
             {
-                if (kb.kKey.wasPressedThisFrame) StartAttack(true);
-                else if (kb.jKey.wasPressedThisFrame) StartAttack(false);
+                var ms = Mouse.current; if (kb.kKey.wasPressedThisFrame || (ms != null && ms.rightButton.wasPressedThisFrame)) StartAttack(true);
+                else if (kb.jKey.wasPressedThisFrame || (ms != null && ms.leftButton.wasPressedThisFrame)) StartAttack(false);
             }
             if (attackHitAt > 0f)
             {
@@ -110,7 +110,7 @@ public class CombatController : MonoBehaviour
         attackHitDone = false;
         CombatVFX.Slash(transform.position + facing * 0.9f + Vector3.up * 1.2f, facing,
             heavy ? new Color(1f, 0.4f, 0.1f) : new Color(0.4f, 1f, 1f), heavy ? 1.8f : 1.1f);
-        Debug.Log("[Combat] " + (heavy ? "Heavy" : "Light") + " combo=" + comboStep);
+        Bullet.Fire(transform.position + facing * 0.7f + Vector3.up * 0.5f, facing, heavy ? heavyDamage : lightDamage, heavy ? new Color(1f,0.4f,0.1f) : new Color(0.4f,1f,1f)); Debug.Log("[Combat] " + (heavy ? "Heavy" : "Light") + " combo=" + comboStep);
     }
 
     void DoHit()
